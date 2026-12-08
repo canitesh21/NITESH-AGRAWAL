@@ -1,0 +1,41 @@
+{
+  "entities": {
+    "Invoice": {
+      "title": "Invoice",
+      "description": "Extracted and validated Indian GST invoice record",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64 },
+        "fileName": { "type": "string", "maxLength": 256 },
+        "supplierName": { "type": "string", "maxLength": 256 },
+        "supplierGstin": { "type": "string", "maxLength": 32 },
+        "customerName": { "type": "string", "maxLength": 256 },
+        "customerGstin": { "type": "string", "maxLength": 32 },
+        "invoiceNumber": { "type": "string", "maxLength": 64 },
+        "invoiceDate": { "type": "string", "maxLength": 32 },
+        "isTaxInvoice": { "type": "boolean" },
+        "placeOfSupply": { "type": "string", "maxLength": 64 },
+        "currency": { "type": "string", "maxLength": 16 },
+        "exchangeRate": { "type": "number" },
+        "category": { "type": "string", "maxLength": 64 },
+        "invoiceTotal": { "type": "number" },
+        "subTotal": { "type": "number" },
+        "totalTax": { "type": "number" },
+        "notes": { "type": "string", "maxLength": 1024 },
+        "natureOfGoodsOrServices": { "type": "string", "maxLength": 256 },
+        "itcStatus": { "type": "string", "maxLength": 32 },
+        "itcReason": { "type": "string", "maxLength": 512 },
+        "extractedAt": { "type": "string", "maxLength": 64 },
+        "isValid": { "type": "boolean" },
+        "userId": { "type": "string", "maxLength": 128 }
+      },
+      "required": ["id", "invoiceNumber", "invoiceDate", "invoiceTotal", "userId"]
+    }
+  },
+  "firestore": {
+    "/invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/Invoice" },
+      "description": "User specific invoice records collection"
+    }
+  }
+}

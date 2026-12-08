@@ -1,0 +1,53 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isValidInvoice(data) {
+      return data.keys().hasAll(['id', 'invoiceNumber', 'invoiceDate', 'invoiceTotal', 'userId'])
+        && data.keys().hasOnly([
+          'id', 'fileName', 'supplierName', 'supplierGstin', 'customerName', 'customerGstin',
+          'invoiceNumber', 'invoiceDate', 'isTaxInvoice', 'placeOfSupply', 'currency',
+          'exchangeRate', 'category', 'invoiceTotal', 'subTotal', 'totalTax', 'notes',
+          'natureOfGoodsOrServices', 'itcStatus', 'itcReason', 'extractedAt', 'isValid', 'userId'
+        ])
+        && data.id is string && data.id.size() <= 64
+        && data.invoiceNumber is string && data.invoiceNumber.size() <= 64
+        && data.invoiceDate is string && data.invoiceDate.size() <= 32
+        && data.invoiceTotal is number
+        && data.userId is string && data.userId == request.auth.uid;
+    }
+
+    match /invoices/{invoiceId} {
+      allow read: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow list: if isSignedIn() && resource.data.userId == request.auth.uid;
+
+      allow create: if isSignedIn() 
+        && isValidId(invoiceId)
+        && isValidInvoice(request.resource.data)
+        && request.resource.data.userId == request.auth.uid;
+
+      allow update: if isSignedIn()
+        && isValidId(invoiceId)
+        && isValidInvoice(request.resource.data)
+        && resource.data.userId == request.auth.uid
+        && request.resource.data.userId == resource.data.userId
+        && request.resource.data.id == resource.data.id;
+
+      allow delete: if isSignedIn() && resource.data.userId == request.auth.uid;
+    }
+  }
+}

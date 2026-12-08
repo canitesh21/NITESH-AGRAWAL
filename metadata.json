@@ -1,0 +1,6 @@
+{
+  "name": "Invoice Processing Tool (IPT)",
+  "description": "Advanced Indian GST Invoice Extractor, Validator, and Accounting Export Tool for Tally, Zoho, and Marg",
+  "requestFramePermissions": ["camera"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
